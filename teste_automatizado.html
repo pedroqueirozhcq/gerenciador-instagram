@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Teste Automatizado - Gerenciador Instagram</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #0f172a 0%, #1a2332 100%);
+            color: #e0e6f2;
+            padding: 20px;
+        }
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: #1a2540;
+            border-radius: 16px;
+            padding: 30px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+        h1 {
+            color: #00d4ff;
+            margin-bottom: 10px;
+            font-size: 28px;
+        }
+        .subtitle {
+            color: #8b95a5;
+            margin-bottom: 30px;
+            font-size: 14px;
+        }
+        .test-grid {
+            display: grid;
+            gap: 16px;
+            margin-bottom: 30px;
+        }
+        .test-item {
+            background: #242f45;
+            border: 1px solid rgba(0, 212, 255, 0.1);
+            border-radius: 12px;
+            padding: 16px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            transition: all 0.3s ease;
+        }
+        .test-item:hover {
+            border-color: rgba(0, 212, 255, 0.3);
+            background: rgba(0, 212, 255, 0.05);
+        }
+        .test-status {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            font-weight: bold;
+            flex-shrink: 0;
+        }
+        .status-pending { background: #8b95a5; color: white; }
+        .status-running { background: #ff8a00; color: white; animation: pulse 1s infinite; }
+        .status-success { background: #10b981; color: white; }
+        .status-error { background: #ef4444; color: white; }
+        @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.7; } }
+        .test-info {
+            flex: 1;
+        }
+        .test-name {
+            font-weight: 600;
+            color: #e0e6f2;
+            margin-bottom: 4px;
+        }
+        .test-description {
+            font-size: 13px;
+            color: #8b95a5;
+        }
+        .test-result {
+            color: #10b981;
+            font-size: 13px;
+            font-weight: 600;
+        }
+        .test-result.error {
+            color: #fca5a5;
+        }
+        .buttons {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 30px;
+        }
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 10px;
+            font-weight: 600;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, #00d4ff 0%, #0099ff 100%);
+            color: #0f172a;
+        }
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(0, 212, 255, 0.3);
+        }
+        .btn-secondary {
+            background: rgba(0, 212, 255, 0.1);
+            color: #00d4ff;
+            border: 1px solid rgba(0, 212, 255, 0.3);
+        }
+        .btn-secondary:hover {
+            background: rgba(0, 212, 255, 0.2);
+        }
+        .summary {
+            background: rgba(0, 212, 255, 0.1);
+            border: 1px solid rgba(0, 212, 255, 0.3);
+            border-radius: 12px;
+            padding: 20px;
+            margin-top: 30px;
+        }
+        .summary-title {
+            font-weight: 700;
+            color: #00d4ff;
+            margin-bottom: 12px;
+        }
+        .summary-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 12px;
+        }
+        .stat {
+            text-align: center;
+        }
+        .stat-value {
+            font-size: 24px;
+            font-weight: 700;
+            color: #e0e6f2;
+        }
+        .stat-label {
+            font-size: 12px;
+            color: #8b95a5;
+            margin-top: 4px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🧪 Teste Automatizado</h1>
+        <p class="subtitle">Gerenciador de Contas Instagram</p>
+
+        <div class="buttons">
+            <button class="btn btn-primary" onclick="executarTestes()">▶ Executar Testes</button>
+            <button class="btn btn-secondary" onclick="limparTestes()">🔄 Limpar Testes</button>
+        </div>
+
+        <div class="test-grid" id="testGrid"></div>
+
+        <div class="summary" id="summary" style="display: none;">
+            <div class="summary-title">📊 Resumo da Execução</div>
+            <div class="summary-stats">
+                <div class="stat">
+                    <div class="stat-value" id="totalTests">0</div>
+                    <div class="stat-label">Total de Testes</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-value" style="color: #10b981;" id="successTests">0</div>
+                    <div class="stat-label">Sucessos ✓</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-value" style="color: #fca5a5;" id="errorTests">0</div>
+                    <div class="stat-label">Erros ✗</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-value" style="color: #8b95a5;" id="statusPercent">0%</div>
+                    <div class="stat-label">Taxa de Sucesso</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- iframe oculto para carregar a app -->
+    <iframe id="appFrame" src="./gerenciamentodiario.html" style="display: none;"></iframe>
+
+    <script>
+        let appWindow = null;
+
+        // Esperar a app carregar no iframe
+        window.addEventListener('load', () => {
+            const iframe = document.getElementById('appFrame');
+            appWindow = iframe.contentWindow;
+            console.log('✓ App carregada no iframe');
+        });
+
+        const testes = [
+            {
+                nome: "Inicialização do IndexedDB",
+                descricao: "Verifica se o banco de dados foi inicializado corretamente",
+                funcao: async () => {
+                    try {
+                        const db = appWindow.db;
+                        if (!db || !db.db) return false;
+                        const hasAccounts = db.db.objectStoreNames.contains('accounts');
+                        const hasDailyStatus = db.db.objectStoreNames.contains('dailyStatus');
+                        return hasAccounts && hasDailyStatus;
+                    } catch (e) {
+                        console.error(e);
+                        return false;
+                    }
+                }
+            },
+            {
+                nome: "Adicionar Conta",
+                descricao: "Testa inserção de nova conta no banco de dados",
+                funcao: async () => {
+                    try {
+                        if (!appWindow.db) return false;
+                        const id = await appWindow.db.addAccount({
+                            name: 'Teste Conta 1',
+                            handle: '@testeconta1',
+                            category: 'cliente',
+                            createdAt: new Date().toISOString()
+                        });
+                        return id > 0;
+                    } catch (e) {
+                        return false;
+                    }
+                }
+            },
+            {
+                nome: "Carregar Contas",
+                descricao: "Verifica se as contas são carregadas do banco de dados",
+                funcao: async () => {
+                    try {
+                        if (!appWindow.accountsManager) return false;
+                        await appWindow.accountsManager.loadAccounts();
+                        const accounts = appWindow.accountsManager.accounts;
+                        return Array.isArray(accounts) && accounts.length > 0;
+                    } catch (e) {
+                        return false;
+                    }
+                }
+            },
+            {
+                nome: "Atualizar Status Diário",
+                descricao: "Testa marcação de conta como enviada",
+                funcao: async () => {
+                    try {
+                        if (!appWindow.db) return false;
+                        const Utils = appWindow.Utils;
+                        const today = Utils.getToday();
+                        const accounts = appWindow.accountsManager.accounts;
+                        if (accounts.length === 0) return false;
+                        await appWindow.db.setDailyStatus(today, accounts[0].id, true);
+                        const status = await appWindow.db.getDailyStatus(today);
+                        return status.some(s => s.posted === true);
+                    } catch (e) {
+                        return false;
+                    }
+                }
+            },
+            {
+                nome: "Exportar Backup",
+                descricao: "Verifica exportação de dados em JSON",
+                funcao: async () => {
+                    try {
+                        if (!appWindow.db) return false;
+                        const data = await appWindow.db.exportData();
+                        return data && data.accounts && data.dailyStatus && data.exportedAt;
+                    } catch (e) {
+                        return false;
+                    }
+                }
+            },
+            {
+                nome: "Interface Renderizada",
+                descricao: "Verifica se todos os elementos da UI estão presentes",
+                funcao: () => {
+                    try {
+                        const elementos = [
+                            'app',
+                            'accountsList',
+                            'accountsGrid',
+                            'calendarGrid',
+                            'accountForm',
+                            'toast'
+                        ];
+                        return elementos.every(id => appWindow.document.getElementById(id) !== null);
+                    } catch (e) {
+                        return false;
+                    }
+                }
+            },
+            {
+                nome: "Abas Funcionam",
+                descricao: "Testa navegação entre abas",
+                funcao: () => {
+                    try {
+                        const abas = appWindow.document.querySelectorAll('[data-tab]');
+                        return abas.length === 4;
+                    } catch (e) {
+                        return false;
+                    }
+                }
+            },
+            {
+                nome: "Filtros Disponíveis",
+                descricao: "Verifica se os botões de filtro estão presentes",
+                funcao: () => {
+                    try {
+                        const filtros = appWindow.document.querySelectorAll('[data-filter]');
+                        return filtros.length === 3;
+                    } catch (e) {
+                        return false;
+                    }
+                }
+            },
+            {
+                nome: "Modal de Contas",
+                descricao: "Verifica se o modal de adição existe",
+                funcao: () => {
+                    try {
+                        const modal = appWindow.document.getElementById('accountModal');
+                        const form = appWindow.document.getElementById('accountForm');
+                        return modal && form && modal.classList.contains('hidden');
+                    } catch (e) {
+                        return false;
+                    }
+                }
+            },
+            {
+                nome: "Botões de Ação",
+                descricao: "Verifica presença dos botões principais",
+                funcao: () => {
+                    try {
+                        const btns = [
+                            'sendSelectedBtn',
+                            'quickAddBtn',
+                            'exportBtn',
+                            'importBtn',
+                            'newAccountBtn'
+                        ];
+                        return btns.every(id => appWindow.document.getElementById(id) !== null);
+                    } catch (e) {
+                        return false;
+                    }
+                }
+            }
+        ];
+
+        function criarElementoTeste(teste, indice) {
+            const div = document.createElement('div');
+            div.className = 'test-item';
+            div.innerHTML = `
+                <div class="test-status status-pending" id="status-${indice}">⏳</div>
+                <div class="test-info">
+                    <div class="test-name">${teste.nome}</div>
+                    <div class="test-description">${teste.descricao}</div>
+                </div>
+                <div class="test-result" id="result-${indice}"></div>
+            `;
+            return div;
+        }
+
+        async function executarTestes() {
+            if (!appWindow) {
+                alert('⏳ Aguarde a app carregar...');
+                return;
+            }
+
+            const grid = document.getElementById('testGrid');
+            grid.innerHTML = '';
+
+            testes.forEach((teste, i) => {
+                grid.appendChild(criarElementoTeste(teste, i));
+            });
+
+            let sucessos = 0;
+            let erros = 0;
+
+            for (let i = 0; i < testes.length; i++) {
+                const statusEl = document.getElementById(`status-${i}`);
+                const resultEl = document.getElementById(`result-${i}`);
+                
+                statusEl.className = 'test-status status-running';
+                statusEl.textContent = '⏳';
+
+                try {
+                    await new Promise(resolve => setTimeout(resolve, 300));
+                    const resultado = await testes[i].funcao();
+
+                    if (resultado) {
+                        statusEl.className = 'test-status status-success';
+                        statusEl.textContent = '✓';
+                        resultEl.textContent = 'Passou';
+                        resultEl.className = 'test-result';
+                        sucessos++;
+                    } else {
+                        statusEl.className = 'test-status status-error';
+                        statusEl.textContent = '✗';
+                        resultEl.textContent = 'Falhou';
+                        resultEl.className = 'test-result error';
+                        erros++;
+                    }
+                } catch (e) {
+                    statusEl.className = 'test-status status-error';
+                    statusEl.textContent = '✗';
+                    resultEl.textContent = 'Erro: ' + e.message.substring(0, 20);
+                    resultEl.className = 'test-result error';
+                    erros++;
+                }
+            }
+
+            mostrarResumo(sucessos, erros);
+        }
+
+        function mostrarResumo(sucessos, erros) {
+            const total = sucessos + erros;
+            const percent = Math.round((sucessos / total) * 100);
+
+            document.getElementById('totalTests').textContent = total;
+            document.getElementById('successTests').textContent = sucessos;
+            document.getElementById('errorTests').textContent = erros;
+            document.getElementById('statusPercent').textContent = percent + '%';
+            document.getElementById('summary').style.display = 'block';
+        }
+
+        function limparTestes() {
+            document.getElementById('testGrid').innerHTML = '';
+            document.getElementById('summary').style.display = 'none';
+        }
+    </script>
+</body>
+</html>

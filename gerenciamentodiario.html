@@ -1,0 +1,1067 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gerenciamento Diário - Instagram</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --font-sans: 'Segoe UI', Roboto, -apple-system, BlinkMacSystemFont, sans-serif;
+            --font-base: 16px;
+            --bg: linear-gradient(135deg, #0f172a 0%, #1a2332 100%);
+            --card: #1a2540;
+            --card-light: #242f45;
+            --muted: #8b95a5;
+            --text: #e0e6f2;
+            --text-dark: #0f172a;
+            --accent: linear-gradient(135deg, #00d4ff 0%, #0099ff 100%);
+            --accent-solid: #00bfff;
+            --success: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            --warn: linear-gradient(135deg, #ff8a00 0%, #f97316 100%);
+            --danger: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+            --border: rgba(255, 255, 255, 0.05);
+            --shadow-1: 0 4px 15px rgba(0, 0, 0, 0.3);
+            --shadow-2: 0 20px 50px rgba(0, 0, 0, 0.5);
+            --shadow-3: 0 0 30px rgba(0, 212, 255, 0.1);
+        }
+
+        html, body {
+            height: 100%;
+            font-family: var(--font-sans);
+            font-size: var(--font-base);
+            background: var(--bg);
+            color: var(--text);
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        .app-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: var(--card);
+            border-radius: 20px;
+            box-shadow: var(--shadow-2);
+            overflow: hidden;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Header */
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+            color: white;
+            padding: 30px 25px;
+            position: sticky;
+            top: 0;
+            z-index: 30;
+            box-shadow: var(--shadow-1);
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 100%;
+        }
+
+        .header-left h1 {
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 8px;
+            letter-spacing: -0.5px;
+        }
+
+        .date-display {
+            font-size: 13px;
+            opacity: 0.95;
+            font-weight: 500;
+        }
+
+        .counter {
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(10px);
+            padding: 12px 24px;
+            border-radius: 50px;
+            font-weight: 700;
+            font-size: 16px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            transition: all 0.3s ease;
+        }
+
+        .counter:hover {
+            background: rgba(255, 255, 255, 0.25);
+            transform: translateY(-2px);
+        }
+
+        /* Tabs */
+        .tabs {
+            display: flex;
+            gap: 0;
+            border-bottom: 1px solid var(--border);
+            background: var(--card-light);
+            overflow-x: auto;
+            padding: 0 20px;
+        }
+
+        .tab-btn {
+            flex: 1;
+            padding: 16px 20px;
+            border: none;
+            background: transparent;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--muted);
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s ease;
+            white-space: nowrap;
+            position: relative;
+        }
+
+        .tab-btn:hover {
+            color: var(--accent-solid);
+        }
+
+        .tab-btn.active {
+            color: var(--text);
+            border-bottom-color: var(--accent-solid);
+            background: rgba(0, 212, 255, 0.05);
+        }
+
+        /* Tab Content */
+        .tab-content {
+            display: none;
+            flex: 1;
+            padding: 30px;
+            animation: fadeInScale 0.4s ease;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        @keyframes fadeInScale {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Buttons */
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 10px;
+            font-weight: 600;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            border: 1px solid transparent;
+        }
+
+        .btn-primary {
+            background: var(--accent);
+            color: var(--text-dark);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(0, 212, 255, 0.3);
+        }
+
+        .btn-primary:active {
+            transform: translateY(-1px);
+        }
+
+        .btn-success {
+            background: var(--success);
+            color: white;
+        }
+
+        .btn-success:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(16, 185, 129, 0.3);
+        }
+
+        .btn-warning {
+            background: var(--warn);
+            color: white;
+        }
+
+        .btn-warning:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(255, 138, 0, 0.3);
+        }
+
+        .btn-danger {
+            background: var(--danger);
+            color: white;
+        }
+
+        .btn-danger:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(239, 68, 68, 0.3);
+        }
+
+        /* Today Container */
+        .today-container { max-width: 100%; }
+        
+        .filters {
+            margin-bottom: 24px;
+        }
+        
+        .search-box {
+            width: 100%;
+            padding: 14px 18px;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            font-size: 14px;
+            background: var(--card-light);
+            color: var(--text);
+            transition: all 0.3s ease;
+            margin-bottom: 16px;
+        }
+        
+        .search-box:focus {
+            outline: none;
+            border-color: var(--accent-solid);
+            box-shadow: 0 0 20px rgba(0, 212, 255, 0.2);
+            background: var(--card);
+        }
+        
+        .filter-buttons {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        
+        .filter-btn {
+            padding: 10px 18px;
+            background: var(--card-light);
+            color: var(--muted);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 13px;
+            transition: all 0.3s ease;
+        }
+        
+        .filter-btn:hover {
+            border-color: var(--accent-solid);
+            color: var(--accent-solid);
+            background: rgba(0, 212, 255, 0.05);
+        }
+        
+        .filter-btn.active {
+            background: var(--accent);
+            color: var(--text-dark);
+            border-color: var(--accent-solid);
+        }
+
+        /* Action Buttons */
+        .action-buttons {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 24px;
+            flex-wrap: wrap;
+        }
+
+        /* Accounts List */
+        .accounts-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .account-item {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 16px;
+            background: var(--card-light);
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            transition: all 0.3s ease;
+        }
+
+        .account-item:hover {
+            background: rgba(0, 212, 255, 0.05);
+            border-color: var(--accent-solid);
+            transform: translateX(4px);
+        }
+
+        .account-item input[type="checkbox"] {
+            width: 22px;
+            height: 22px;
+            accent-color: var(--accent-solid);
+            cursor: pointer;
+        }
+
+        .account-info {
+            flex: 1;
+        }
+
+        .account-name {
+            font-weight: 600;
+            font-size: 15px;
+            color: var(--text);
+        }
+
+        .account-handle {
+            font-size: 13px;
+            color: var(--muted);
+            margin-top: 3px;
+        }
+
+        .status-badge {
+            color: #10b981;
+            font-weight: 700;
+            font-size: 11px;
+            margin-left: 8px;
+            background: rgba(16, 185, 129, 0.15);
+            padding: 2px 6px;
+            border-radius: 4px;
+        }
+
+        .btn-send {
+            padding: 8px 14px;
+            border-radius: 8px;
+            background: var(--accent);
+            color: var(--text-dark);
+            border: none;
+            font-weight: 700;
+            cursor: pointer;
+            margin-left: 8px;
+            font-size: 13px;
+            transition: all 0.3s ease;
+        }
+
+        .btn-send:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(0, 212, 255, 0.3);
+        }
+
+        .btn-send:disabled {
+            opacity: 0.5;
+            cursor: default;
+            transform: none;
+        }
+
+        .account-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .icon-btn {
+            width: 40px;
+            height: 40px;
+            border: none;
+            background: var(--card);
+            border-radius: 8px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            border: 1px solid var(--border);
+        }
+
+        .icon-btn:hover {
+            background: rgba(0, 212, 255, 0.1);
+            border-color: var(--accent-solid);
+            transform: scale(1.05);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 48px 20px;
+            color: var(--muted);
+            border-radius: 12px;
+            background: var(--card-light);
+            border: 2px dashed var(--border);
+        }
+
+        /* Accounts Grid */
+        .accounts-container {
+            max-width: 100%;
+        }
+
+        .accounts-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 16px;
+            margin-top: 20px;
+        }
+
+        .account-card {
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 18px;
+            background: var(--card-light);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .account-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+            transition: left 0.5s ease;
+        }
+
+        .account-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 15px 40px rgba(0, 212, 255, 0.15);
+            border-color: var(--accent-solid);
+        }
+
+        .account-card:hover::before {
+            left: 100%;
+        }
+
+        .account-card-header {
+            font-weight: 700;
+            font-size: 16px;
+            color: var(--text);
+            margin-bottom: 8px;
+        }
+
+        .account-card-meta {
+            font-size: 13px;
+            color: var(--muted);
+            margin-bottom: 12px;
+            word-break: break-all;
+        }
+
+        .account-card-category {
+            display: inline-block;
+            background: rgba(99, 102, 241, 0.15);
+            color: #a5b4fc;
+            padding: 6px 10px;
+            border-radius: 6px;
+            font-size: 12px;
+            margin-bottom: 12px;
+            font-weight: 600;
+        }
+
+        .account-card-actions {
+            display: flex;
+            gap: 8px;
+            margin-top: 14px;
+        }
+
+        .account-card-actions button {
+            flex: 1;
+            padding: 10px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            background: var(--card);
+            color: var(--text);
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .account-card-actions button:hover {
+            background: var(--accent);
+            color: var(--text-dark);
+            border-color: var(--accent-solid);
+            transform: translateY(-2px);
+        }
+
+        /* Calendar */
+        .calendar-container {
+            display: flex;
+            gap: 24px;
+            align-items: flex-start;
+            flex-wrap: wrap;
+        }
+
+        .calendar-controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+            gap: 12px;
+        }
+
+        .nav-btn {
+            padding: 10px 14px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            background: var(--card-light);
+            color: var(--text);
+            cursor: pointer;
+            font-weight: 700;
+            font-size: 13px;
+            transition: all 0.3s ease;
+        }
+
+        .nav-btn:hover {
+            background: var(--accent);
+            color: var(--text-dark);
+            border-color: var(--accent-solid);
+            transform: scale(1.05);
+        }
+
+        .month-year {
+            font-size: 20px;
+            color: var(--text);
+            font-weight: 700;
+        }
+
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 10px;
+            width: 100%;
+        }
+
+        .calendar-day-header {
+            text-align: center;
+            font-weight: 700;
+            color: var(--accent-solid);
+            padding: 10px;
+            font-size: 13px;
+        }
+
+        .calendar-day {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 10px;
+            min-height: 80px;
+            background: var(--card-light);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .calendar-day.other-month {
+            background: var(--card);
+            color: var(--muted);
+            cursor: default;
+            opacity: 0.5;
+        }
+
+        .calendar-day.today {
+            border-color: var(--accent-solid);
+            background: rgba(0, 212, 255, 0.08);
+            box-shadow: inset 0 0 20px rgba(0, 212, 255, 0.1);
+        }
+
+        .calendar-day:not(.other-month):hover {
+            transform: translateY(-6px);
+            box-shadow: 0 12px 30px rgba(0, 212, 255, 0.15);
+            cursor: pointer;
+            border-color: var(--accent-solid);
+        }
+
+        .day-number {
+            font-weight: 700;
+            font-size: 16px;
+            margin-bottom: 8px;
+            color: var(--text);
+        }
+
+        .day-progress {
+            font-size: 12px;
+            color: var(--muted);
+            font-weight: 700;
+        }
+
+        .day-bar {
+            width: 100%;
+            height: 6px;
+            background: var(--card);
+            border-radius: 6px;
+            margin-top: 8px;
+            overflow: hidden;
+        }
+
+        .day-bar-fill {
+            height: 100%;
+            background: var(--success);
+            transition: width 0.3s ease;
+        }
+
+        /* Day Panel */
+        .day-panel {
+            position: fixed;
+            right: 0;
+            top: 72px;
+            height: calc(100vh - 72px);
+            width: 380px;
+            background: var(--card);
+            border-left: 1px solid var(--border);
+            box-shadow: -12px 0 40px rgba(0, 0, 0, 0.4);
+            overflow-y: auto;
+            z-index: 100;
+            padding-bottom: 40px;
+            animation: slideInRight 0.4s ease;
+        }
+
+        .day-panel.hidden {
+            display: none;
+        }
+
+        @keyframes slideInRight {
+            from {
+                transform: translateX(100%);
+            }
+            to {
+                transform: translateX(0);
+            }
+        }
+
+        .day-panel .close-btn {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: none;
+            border: none;
+            font-size: 26px;
+            cursor: pointer;
+            color: var(--muted);
+            transition: all 0.3s ease;
+        }
+
+        .day-panel .close-btn:hover {
+            color: var(--text);
+            transform: rotate(90deg);
+        }
+
+        .panel-date {
+            padding: 20px;
+            font-size: 18px;
+            color: var(--accent-solid);
+            font-weight: 700;
+        }
+
+        .panel-content {
+            padding: 12px 20px 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .panel-account-item {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 14px;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            background: var(--card-light);
+            transition: all 0.3s ease;
+        }
+
+        .panel-account-item:hover {
+            background: rgba(0, 212, 255, 0.05);
+            border-color: var(--accent-solid);
+        }
+
+        .panel-account-item input[type="checkbox"] {
+            width: 22px;
+            height: 22px;
+            accent-color: #10b981;
+            cursor: pointer;
+        }
+
+        .panel-account-info {
+            flex: 1;
+        }
+
+        .panel-account-name {
+            font-weight: 700;
+            font-size: 14px;
+            color: var(--text);
+        }
+
+        .panel-account-handle {
+            font-size: 12px;
+            color: var(--muted);
+        }
+
+        /* Modal */
+        .modal {
+            position: fixed;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(5px);
+            z-index: 400;
+        }
+
+        .modal.hidden {
+            display: none;
+        }
+
+        .modal-content {
+            background: var(--card);
+            border-radius: 16px;
+            max-width: 520px;
+            width: 92%;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.5);
+            border: 1px solid var(--border);
+            animation: modalSlideIn 0.4s ease;
+        }
+
+        @keyframes modalSlideIn {
+            from {
+                opacity: 0;
+                transform: scale(0.95);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 24px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .modal-header h2 {
+            font-size: 22px;
+            color: var(--text);
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 28px;
+            cursor: pointer;
+            color: var(--muted);
+            transition: all 0.3s ease;
+        }
+
+        .close-btn:hover {
+            color: var(--text);
+            transform: rotate(90deg);
+        }
+
+        #accountForm {
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .form-group label {
+            font-weight: 600;
+            font-size: 14px;
+            color: var(--text);
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            padding: 12px 14px;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            font-size: 14px;
+            font-family: inherit;
+            background: var(--card-light);
+            color: var(--text);
+            transition: all 0.3s ease;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: var(--accent-solid);
+            box-shadow: 0 0 20px rgba(0, 212, 255, 0.2);
+            background: var(--card);
+        }
+
+        .form-actions {
+            display: flex;
+            gap: 12px;
+            margin-top: 12px;
+        }
+
+        .form-actions .btn {
+            flex: 1;
+        }
+
+        .form-actions .btn-danger {
+            flex: 0;
+        }
+
+        /* Backup Container */
+        .backup-container {
+            max-width: 600px;
+        }
+
+        .backup-buttons {
+            display: flex;
+            gap: 12px;
+            margin: 24px 0;
+            flex-wrap: wrap;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        /* Toast */
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: var(--card-light);
+            color: var(--text);
+            padding: 16px 20px;
+            border-radius: 12px;
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.4);
+            z-index: 900;
+            transition: all 0.3s ease;
+            border: 1px solid var(--border);
+            animation: toastIn 0.3s ease;
+        }
+
+        @keyframes toastIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .toast.hidden {
+            display: none;
+        }
+
+        .toast.success {
+            background: rgba(16, 185, 129, 0.1);
+            border-color: #10b981;
+            color: #86efac;
+        }
+
+        .toast.error {
+            background: rgba(239, 68, 68, 0.1);
+            border-color: #ef4444;
+            color: #fca5a5;
+        }
+
+        /* Responsive */
+        @media (max-width: 900px) {
+            .app-container {
+                border-radius: 0;
+                min-height: 100vh;
+            }
+
+            .header-content {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 12px;
+            }
+
+            .tabs {
+                padding: 0;
+            }
+
+            .tab-btn {
+                font-size: 12px;
+                padding: 12px 14px;
+            }
+
+            .tab-content {
+                padding: 20px;
+            }
+
+            .accounts-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .day-panel {
+                width: 100%;
+                height: 60vh;
+                top: 72px;
+            }
+
+            .action-buttons {
+                flex-direction: column;
+            }
+
+            .action-buttons .btn {
+                width: 100%;
+            }
+
+            .calendar-grid {
+                gap: 8px;
+            }
+
+            .calendar-day {
+                min-height: 60px;
+                font-size: 12px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="app" class="app-container">
+        <header class="header">
+            <div class="header-content">
+                <div class="header-left">
+                    <h1>📱 Gerenciador Instagram</h1>
+                    <p id="dateDisplay" class="date-display">Hoje: --/--/----</p>
+                </div>
+                <div class="header-right">
+                    <div class="counter">
+                        <span id="counter" class="counter-text">0 / 0</span>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <nav class="tabs">
+            <button class="tab-btn active" data-tab="today">📋 Hoje</button>
+            <button class="tab-btn" data-tab="calendar">📅 Calendário</button>
+            <button class="tab-btn" data-tab="accounts">⚙️ Contas</button>
+            <button class="tab-btn" data-tab="backup">💾 Backup</button>
+        </nav>
+
+        <section id="today" class="tab-content active">
+            <div class="today-container">
+                <div class="filters">
+                    <input type="text" id="searchInput" class="search-box" placeholder="🔍 Buscar por nome ou @...">
+                    <div class="filter-buttons">
+                        <button class="filter-btn active" data-filter="all">Todas (0)</button>
+                        <button class="filter-btn" data-filter="pending">Pendentes (0)</button>
+                        <button class="filter-btn" data-filter="completed">Concluídas (0)</button>
+                    </div>
+                </div>
+                <div class="action-buttons">
+                    <button id="sendSelectedBtn" class="btn btn-primary" style="display:none">Enviar selecionados</button>
+                    <button id="quickAddBtn" class="btn btn-primary">➕ Adicionar Contas Rápido</button>
+                </div>
+                <div id="accountsList" class="accounts-list">
+                    <div class="empty-state">Carregando contas...</div>
+                </div>
+            </div>
+        </section>
+
+        <section id="calendar" class="tab-content">
+            <div class="calendar-container">
+                <div style="flex: 1;">
+                    <div class="calendar-controls">
+                        <button id="prevMonth" class="nav-btn">◀ Anterior</button>
+                        <h2 id="monthYear" class="month-year">--/----</h2>
+                        <button id="nextMonth" class="nav-btn">Próximo ▶</button>
+                    </div>
+                    <div id="calendarGrid" class="calendar-grid"></div>
+                </div>
+                <div id="dayPanel" class="day-panel hidden">
+                    <button id="closePanelBtn" class="close-btn">✕</button>
+                    <h3 id="panelDate" class="panel-date">--/--/----</h3>
+                    <div id="panelContent" class="panel-content"></div>
+                </div>
+            </div>
+        </section>
+
+        <section id="accounts" class="tab-content">
+            <div class="accounts-container">
+                <div style="margin-bottom: 20px;">
+                    <button id="newAccountBtn" class="btn btn-primary">+ Nova Conta</button>
+                </div>
+                <div id="accountsGrid" class="accounts-grid"></div>
+            </div>
+        </section>
+
+        <section id="backup" class="tab-content">
+            <div class="backup-container">
+                <h2>Backup & Restauração</h2>
+                <div class="backup-buttons">
+                    <button id="exportBtn" class="btn btn-success">📥 Exportar Backup (JSON)</button>
+                    <button id="importBtn" class="btn btn-warning">📤 Importar Backup (JSON)</button>
+                    <input type="file" id="importFile" class="hidden" accept=".json">
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- Modal de Adição de Conta -->
+    <div id="accountModal" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Nova Conta</h2>
+                <button id="closeModalBtn" class="close-btn">✕</button>
+            </div>
+            <form id="accountForm">
+                <div class="form-group">
+                    <label for="accountName">Nome/Alias *</label>
+                    <input type="text" id="accountName" required>
+                </div>
+                <div class="form-group">
+                    <label for="accountHandle">@Usuario *</label>
+                    <input type="text" id="accountHandle" required>
+                </div>
+                <div class="form-group">
+                    <label for="accountEmail">Email</label>
+                    <input type="email" id="accountEmail">
+                </div>
+                <div class="form-group">
+                    <label for="accountPasswordLocation">Onde está a senha</label>
+                    <input type="text" id="accountPasswordLocation">
+                </div>
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary">Salvar</button>
+                    <button type="button" class="btn" onclick="document.getElementById('accountModal').classList.add('hidden')">Cancelar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <input type="file" id="importFile" class="hidden" accept=".json">
+    <div id="toast" class="toast hidden"></div>
+
+    <script src="../../assets/js/gerenciador.js"></script>
+    <script src="../../assets/js/testes.js"></script>
+</body>
+</html>
